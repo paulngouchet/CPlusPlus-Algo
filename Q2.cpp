@@ -1,6 +1,9 @@
+// Prints a rhombus of numbers with recursion. The user chooses the size of the middle line, from 1 to 9.
 #include <iostream>
 using namespace std ;
 
+// Prints one line of the rhombus then calls itself for the next one. n is the size asked by the user on the first call.
+// The static variables keep their values between the calls, so it can only draw one rhombus per run of the program.
 void PrintRhombus(int n){
 	static int e = n ;          // define some static variables in order for them for to be reinitialized each the function 
 	static int d = n ;          // PrintRhombus is called 
@@ -57,6 +60,7 @@ void PrintRhombus(int n){
 int main(){     // main function 
 	int number ;
 	
+	// Asking again until the number is in the range. A letter leaves cin in a failed state and this loop never stops.
 	while(true){
 		cout<< "Enter a number [1-9]: " ;     // asks the user to choose a number between [1-9] ;
 		cin>>number ;

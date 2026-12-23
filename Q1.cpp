@@ -1,13 +1,18 @@
+// Homework program (EC327, Fall 2015, assignment 2): a menu that reads one letter and runs the matching math function.
+// The functions are in pa2Functions.cpp, so the two files must be compiled together.
 #include <iostream>
 #include <iomanip>
 #include <fstream>
 #include "pa2Functions.h"
 using namespace std ;
 
+// Maximum number of lines printed by the R, L, N and D commands. Defined here and only declared in pa2Functions.cpp.
 extern const int ENTRIES = 10 ;
+// Main menu loop. F factorial, B fibonacci, R square roots, L natural logs, N nyancat values, D odd numbers, I run a file, O save the session, Q quit.
 int main (){
 	initialize() ; // Iniatilize the program with the header 
 	
+	// Nothing checks if cin failed, so at the end of the input or after a letter typed where a number is expected this loop never stops
 	while(true){ 
 		char code ; 
 		cout<< "Please enter command code: "  ;  // Asks the user to enter a command code 
@@ -21,12 +26,14 @@ int main (){
       				cout<< "Please enter command parameters: " ;
       				cin>> filename ;
 				readDataFromFile ( filename.c_str()) ;
+			// After O the program stays in this second menu until Q. It never comes back to the first one.
 			}
 			else if ( code == 'O' || code =='o'){ // if code == 'O' or 'o' it copy first the successive output of the program in an intermediate file "filesavior.txt" 										// then copies all the contents of that file in the file named by the user by calling the function WriteDataToFile when the user enter Q or q to terminates program .
 				string filename1 ;
 				cout<< "Please enter command parameters: " ;
 				cin>> filename1 ;
 				ofstream output ;
+				// filesavior.txt is created in the folder where the program is started and is not deleted at the end
 				output.open("filesavior.txt") ;
 				
 				while(true){    // all the lines in this if statement are just a copy of the different possible cases of the program except that " output "is used  each time after "cout" to copy the outputs 					// in the intermeadiate file " filesavior.txt" as described in the top .
@@ -35,6 +42,7 @@ int main (){
 					cout << "Please enter command code: " ; 
 					cin>> code1 ;
 					output<< "Please enter command code: " << code1 << endl ;
+// Same branches as the first menu, each line is printed on the screen (cout) and in the file (output)
 					
 					if (checkCode(code1)){
 						if ( code1 == 'Q' || code1 == 'q'){
@@ -49,17 +57,21 @@ int main (){
 	     	 					output<< "Please enter command parameters: " << input1 << endl ;
 	      						output<<"factorial("<<input1<<") "<<" = " << factorial(input1)<<endl ;
 						}
+						// Running the commands of a file, same code as readDataFromFile but also saved in filesavior.txt
 						else if (code1 == 'I' || code1 == 'i'){
 							string filename ;
 	    						cout<< "Please enter command parameters: " ;
 	    						output<< "Please enter command parameters: " ;
 	    						cin>> filename ;
 	    						output<< filename  << endl ; 
+							// Not checking if the file was opened. With a wrong name eof() never becomes true and the loop below runs forever.
 							ifstream input ;
       							input.open(filename) ;
 							char letter ;
+      							// Up to 3 numbers follow the letter: value, or first / last / delta
       							double myarray[3] = { 0 , 0 , 0} ;
 							
+							// eof() only turns true after a failed read, so the last command of the file runs twice when the file ends with a newline
 							while ( !(input.eof())){
 								input>> letter ;
 								if ( letter == 'F' || letter == 'f')
@@ -84,6 +96,7 @@ int main (){
 										cout<<"fibonacci"<<myarray[0]<<") "<<" = " << fibonacci((int)myarray[0])<<endl ;
 										output<<"fibonacci"<<myarray[0]<<") "<<" = " << fibonacci((int)myarray[0])<<endl ;
 									}
+									// Table from first to last by steps of delta, at most ENTRIES lines
 									else  if ( letter == 'R' || letter == 'r'){
 										if ( myarray[2] <= 0 || (myarray[0] > myarray[1])){
 											cout<<"No computation needed."<< endl ;
@@ -151,6 +164,7 @@ int main (){
 											}
 										}
 									}
+									// checkCode does not accept D, so this branch is never reached
 									else if ( letter == 'D' || letter == 'd'){
 										int number = 0 ;
 										int i = 0 ; 
@@ -178,6 +192,7 @@ int main (){
 							}
 						}
 						
+						// Fibonacci for one index
 						else if ( code1 == 'B' || code1 =='b'){
 							int input2 ;
 	      						cout<<"Please enter command parameters: " ;
@@ -187,6 +202,7 @@ int main (){
 		 					output<<"fibonacci("<<input2<<") "<<" = " << fibonacci(input2)<<endl ;
 						}
 						
+						// Square root table: first, last, delta
 						else  if ( code1 == 'R' || code1 == 'r'){
 							double input3[3];
 							cout<< "Please enter command parameters: ";
@@ -223,6 +239,7 @@ int main (){
 							}
 						}
 						
+						// Natural log table: first, last, delta
 						else  if ( code1 == 'L' || code1 == 'l'){
 							double input4[3];
 							cout<< "Please enter command parameters: " ;
@@ -260,6 +277,7 @@ int main (){
 							}
 						}
 						
+						// Nyancat table: first, last, delta
 						else  if ( code1 == 'N' || code1 == 'n'){
 							double input5[3];
 	      						cout<< "Please enter command parameters: " ;
@@ -298,6 +316,7 @@ int main (){
 							}
 						}
 						
+						// Odd numbers, never reached because checkCode does not accept D
 						else if ( code1 == 'D' || code1 == 'd'){
 							int odd[2] ;
 	  						cout<< "Please enter command parameters: " ;
@@ -325,6 +344,7 @@ int main (){
 	  								break ;
 								}
 								
+								// The second line also goes to cout, so the odd numbers are shown twice and are missing from the saved file
 								cout << number << " ";
 								cout << number << " ";
 								odd[0] = number ;
@@ -436,6 +456,7 @@ int main (){
 					}
 				}
 			}
+			// Never reached because checkCode does not accept D
 			else if ( code == 'D' || code == 'd'){    // if code == D OR d , it promts the user to enter the parameters  ( two integers )											// this statement prints the first integer and the odd integers following until it reached the second integer ( final ) , it stops for two reason ( explained in the next part )
 				int odd[2] ;
 				cout<< "Please enter command parameters: " ;

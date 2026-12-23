@@ -1,3 +1,4 @@
+// Functions behind the menu of Q1.cpp: checking the command, running a file of commands and the math.
 #include <iostream>
 #include <cmath>
 #include <fstream>
@@ -5,7 +6,9 @@
 #include "pa2Functions.h"
 using namespace std ;
 
+// The value (10) is defined in Q1.cpp
 extern const int ENTRIES;
+// Called once at the start of main
 void initialize()   // this function contains the header of the program 
 {
 
@@ -16,6 +19,7 @@ void initialize()   // this function contains the header of the program
  
 }
  
+// Returns true for F B R L N I O Q in both cases. D is missing, so the odd number command is always refused.
 bool checkCode(char code )  // this function checks if the command code entered by the user is right 
 {
 
@@ -27,6 +31,7 @@ bool checkCode(char code )  // this function checks if the command code entered 
   return false ;
 
 }
+// Copies one character at a time, the last argument typed after O is the filename
 void writeDataToFile(const char* filename)  // it copies the files from the intermediate file "filesavior.txt " to filename entered by the user 
 {
 
@@ -50,24 +55,29 @@ output.close() ;
 
 }
 
+// filename has one command per line, a letter followed by its numbers, for example "R 1 9 2"
 void readDataFromFile(const char* filename)  // it reads the data from the file  and executed the data according to the program 
 {
                                             // it has a copy od all the different possible cases as indicated by the program 
       ifstream input ;
+      // Not checking if the file was opened. With a wrong name eof() never becomes true and the loop runs forever.
       input.open(filename) ;
 
       char letter ;
 
+      // value, or first / last / delta
       double myarray[3] = { 0 , 0 , 0} ;
 
 
 
 
+      // eof() only turns true after a failed read, so the last command runs twice when the file ends with a newline
       while ( !(input.eof()))
       {
 
       input>> letter ;
 
+      // Reading as many numbers as the command needs
       if ( letter == 'F' || letter == 'f')
       input>> myarray[0] ;
 
@@ -116,6 +126,7 @@ void readDataFromFile(const char* filename)  // it reads the data from the file 
 
 
 
+    // Table from first to last by steps of delta, at most ENTRIES lines
     else  if ( letter == 'R' || letter == 'r')
       {
        
@@ -224,6 +235,7 @@ else  if ( letter == 'N' || letter == 'n')
 
 
 
+    // Never reached because checkCode does not accept D
     else if ( letter == 'D' || letter == 'd')
     {
 
@@ -238,6 +250,7 @@ else  if ( letter == 'N' || letter == 'n')
 
         number = findNextOddValue ((int)myarray[0]) ;
 
+        // Close to the end: prints the last number instead of number, so the odd number just before the end is skipped
         if ( ( (number + 1) == (int)myarray[1] ) || ((number + 2) == (int)myarray[1] ) )
         {
           cout << myarray[1] << endl ;
@@ -245,6 +258,7 @@ else  if ( letter == 'N' || letter == 'n')
         }
 
             cout << number << " ";
+            // Printed a second time
             cout << number << " ";
 
            myarray[0] = number ;
@@ -268,11 +282,13 @@ else  if ( letter == 'N' || letter == 'n')
 double findNyanCatValue (double value )   // returns the nyancat value of a number 
 
 {
+  // 2*x + x * 6^x
   double result = (2*value ) + (( value * (pow(6 , value )))) ; // simple math 
   return result ;
 
 				 } 
 
+// The result fits in an int up to 12, above that it overflows and the answer is wrong
 int factorial(int value )  // returns the factorial of a number 
     {
       int result = 1 ;
@@ -286,10 +302,12 @@ int factorial(int value )  // returns the factorial of a number
       return result ;
     }
 
+// Stores all the values up to index, O(index) in time and memory. The result fits in an int up to 46.
 int fibonacci(int index )   // returns the fibonacci number at the index entered as a parameter 
 
 {
   const int size = index + 1 ;
+  // The array lives on the stack. With index = 0 it has one slot and the array[1] line below writes outside of it.
   int array[size] ;  // creates an array of size = index + 1
  array[0] = 0 ;      // initialize the first two values of the array with 0 and 1 . 
  array[1] = 1 ;
@@ -301,6 +319,7 @@ int fibonacci(int index )   // returns the fibonacci number at the index entered
 }
  
 
+// Returns nan for a negative value
 double findSqrtValue(double value)  // returns the square root of a value
 {
   return (sqrt(value)) ;
@@ -308,6 +327,7 @@ double findSqrtValue(double value)  // returns the square root of a value
 }
 
 
+// Returns -inf for 0 and nan for a negative value
 double naturalLog(double value)  // returns the natural log of a value 
  
 {

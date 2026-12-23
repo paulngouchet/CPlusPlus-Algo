@@ -1,6 +1,8 @@
+// Takes an array, returns it followed by its reverse and by the product of all the entries.
 #include <iostream>
 using namespace std ;
 
+// list has size entries. Returns a new array of 2*size+1 entries that the caller has to delete.
 int* ReverseMultiply (int* list , int size){    // function ReverseMultiply that take a pointer ( array ) as a parameter and the size of the array                                                 // double the size + 1  
   int* myArray = new int[2*size+1] ;             // pointer of an array of size 2*size+1 in the heap 
   
@@ -14,8 +16,10 @@ int* ReverseMultiply (int* list , int size){    // function ReverseMultiply that
     a--;
   }
   
+  // Last slot holds the product, starting from 1
   myArray[2*size] = 1 ;
   
+  // Every value is in the array twice, so this is the square of the product of the list. It overflows an int quickly.
   for(int i = 0 ; i<2*size  ; i++){
     myArray[2*size]*= myArray[i] ;    // stored the sum of the data of my array in myarray[2*size] .
   }
@@ -23,6 +27,7 @@ int* ReverseMultiply (int* list , int size){    // function ReverseMultiply that
   return myArray ;                    // return the pointer to the array 
 }
 
+// Reads the entries from the keyboard and prints the original and the final arrays with their addresses. Neither array is deleted.
 int main() {
   int size ;
   cout<< "Enter the number of entries: " ;     // ask the user the number of entries 
