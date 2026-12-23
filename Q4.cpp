@@ -1,8 +1,9 @@
 #include <iostream>
 using namespace std ;
 
-int* ReverseMultiply (int* list , int size){    // function ReverseMultiply that take a pointer ( array ) as a parameter and the size of the array                                                 // double the size + 1  
-  int* myArray = new int[2*size+1] ;             // pointer of an array of size 2*size+1 in the heap 
+// The entries are long long because the product goes over the limit of an int with only a few numbers
+long long* ReverseMultiply (int* list , int size){    // function ReverseMultiply that take a pointer ( array ) as a parameter and the size of the array                                                 // double the size + 1  
+  long long* myArray = new long long[2*size+1] ;             // pointer of an array of size 2*size+1 in the heap 
   
   for(int i = 0 ; i<size ; i++)               // copy all the data of the array passed in the function in the first part of myarray  
     myArray[i] = list[i] ;
@@ -17,7 +18,11 @@ int* ReverseMultiply (int* list , int size){    // function ReverseMultiply that
   myArray[2*size] = 1 ;
   
   for(int i = 0 ; i<2*size  ; i++){
-    myArray[2*size]*= myArray[i] ;    // stored the sum of the data of my array in myarray[2*size] .
+    // stored the product of the data of my array in myarray[2*size] .
+    if ( __builtin_mul_overflow(myArray[2*size] , myArray[i] , &myArray[2*size]) ){
+      cerr << "The product does not fit in 64 bits, the last value is not valid" << endl ;
+      break ;
+    }
   }
   
   return myArray ;                    // return the pointer to the array 
@@ -41,7 +46,7 @@ int main() {
   }
   
   cout << "*****" << endl ;                 // prints line of asterix to separate the output . 
-  int* finalArray = ReverseMultiply(newArray , size ) ; // the new pointer points to the same thing as the pointer retured by the function ReverseMultiply()
+  long long* finalArray = ReverseMultiply(newArray , size ) ; // the new pointer points to the same thing as the pointer retured by the function ReverseMultiply()
   cout<<"Original array is: " ;                 // prints the original data stored in the array ( entries )
   
   for(int i=0 ; i<size ; i++)
@@ -54,4 +59,7 @@ int main() {
     cout<< finalArray[i] << " " ;
   
   cout<< "and the address of the zero element is: " << &finalArray[0] << endl ; // prints the address of the zero element .
+  
+  delete[] newArray ;
+  delete[] finalArray ;
 }

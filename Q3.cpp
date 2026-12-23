@@ -61,7 +61,7 @@ int main(){
   cout << endl ;
   int* min = min_element (finalArray , finalArray + size ); // use algorithm functions 
   int* max = max_element ( finalArray ,finalArray + size );
-  cout<< "The largest array value is: " << *max << endl ;  // prints the smallest element of the array
-  cout<< "The smallest array value is: " << *min << endl ; // prints the largest elemetn of the arry 
+  cout<< "The largest array value is: " << *max << endl ;  // prints the largest element of the array
+  cout<< "The smallest array value is: " << *min << endl ; // prints the smallest element of the array 
   return 0 ;
 }

@@ -11,7 +11,9 @@ int main (){
 	while(true){ 
 		char code ; 
 		cout<< "Please enter command code: "  ;  // Asks the user to enter a command code 
-     		cin>> code ; 								// save it in the variable code 
+     		// Stop when there is no more input, cin stays in a failed state and the menu would loop forever
+     		if( !(cin>> code) ) 								// save it in the variable code 
+     			return 0 ;
 		
 		if( checkCode(code )){    // check the command code entered by the user is right , enter the if statement if yes , if not prints an error message 
 			if ( code == 'Q' || code == 'q')			// check if code == q or Q , terminates the program if true , continue the program if not .
@@ -33,7 +35,11 @@ int main (){
 					// all the functionality of the program is explained later at the end of this if statement .
 					char code1 ;
 					cout << "Please enter command code: " ; 
-					cin>> code1 ;
+					// End of the input: saving what was done so far, same as Q
+					if( !(cin>> code1) ){
+						writeDataToFile ( filename1.c_str()) ;
+						return 0 ;
+					}
 					output<< "Please enter command code: " << code1 << endl ;
 					
 					if (checkCode(code1)){
@@ -42,7 +48,7 @@ int main (){
 							return 0 ;
 						}
 						else if ( code1 == 'F' || code1 == 'f'){
-							int input1 ;
+							int input1 = 0 ;
 	      						cout<<"Please enter command parameters: " ;
 	     						cin>>input1 ;
 	     						cout<<"factorial("<<input1<<") "<<"= " << factorial(input1)<<endl ;
@@ -57,11 +63,13 @@ int main (){
 	    						output<< filename  << endl ; 
 							ifstream input ;
       							input.open(filename) ;
+							if ( !input.is_open())
+								cout<<"Could not open "<< filename << endl ;
 							char letter ;
       							double myarray[3] = { 0 , 0 , 0} ;
 							
-							while ( !(input.eof())){
-								input>> letter ;
+							// Testing the read itself, eof() never becomes true when the file is missing and repeats the last command
+							while ( input>> letter ){
 								if ( letter == 'F' || letter == 'f')
 									input>> myarray[0] ;
 								else if ( letter == 'B' || letter == 'b')
@@ -75,14 +83,18 @@ int main (){
 								else if ( letter == 'D' || letter == 'd')
 									input>> myarray[0] >> myarray[1] ;
 								
+								// A number is missing or is not a number, do not run the command with the old values
+								if ( input.fail())
+									break ;
+								
 								if (checkCode(letter)){
 									if ( letter == 'F' || letter == 'f'){
-										cout<<"factorial("<<myarray[0]<<") "<<"= " << factorial((int)myarray[0])<<endl ;
-        									output<<"factorial("<<myarray[0]<<") "<<"= " << factorial((int)myarray[0])<<endl ;
+										cout<<"factorial("<<myarray[0]<<") "<<"= " << factorial(toInt(myarray[0]))<<endl ;
+        									output<<"factorial("<<myarray[0]<<") "<<"= " << factorial(toInt(myarray[0]))<<endl ;
 									}
 									else if ( letter == 'B' || letter =='b'){
-										cout<<"fibonacci"<<myarray[0]<<") "<<" = " << fibonacci((int)myarray[0])<<endl ;
-										output<<"fibonacci"<<myarray[0]<<") "<<" = " << fibonacci((int)myarray[0])<<endl ;
+										cout<<"fibonacci("<<myarray[0]<<") "<<" = " << fibonacci(toInt(myarray[0]))<<endl ;
+										output<<"fibonacci("<<myarray[0]<<") "<<" = " << fibonacci(toInt(myarray[0]))<<endl ;
 									}
 									else  if ( letter == 'R' || letter == 'r'){
 										if ( myarray[2] <= 0 || (myarray[0] > myarray[1])){
@@ -152,16 +164,26 @@ int main (){
 										}
 									}
 									else if ( letter == 'D' || letter == 'd'){
+										if ( myarray[0] > myarray[1] ){
+											cout<<"No computation needed."<< endl ;
+											output<<"No computation needed."<< endl ;
+											continue ;
+										}
 										int number = 0 ;
 										int i = 0 ; 
       										cout<< myarray[0] << " " ; ;
       										output<< myarray[0] << " " ; ;
 										while (true){
-											number = findNextOddValue ((int)myarray[0]) ;
+											number = findNextOddValue (toInt(myarray[0])) ;
 											
-											if ( ( (number + 1) == (int)myarray[1] ) || ((number + 2) == (int)myarray[1] ) ){
-												cout << myarray[1] << endl ;
-												output << myarray[1] << endl ;
+											// Stop only when the next odd number reaches the last one, the old test skipped one odd number
+											if ( number >= toInt(myarray[1]) ){
+												if ( myarray[0] < myarray[1] ){
+													cout << myarray[1] ;
+													output << myarray[1] ;
+												}
+												cout << endl ;
+												output << endl ;
           											break ;
 											}
 											
@@ -179,16 +201,16 @@ int main (){
 						}
 						
 						else if ( code1 == 'B' || code1 =='b'){
-							int input2 ;
+							int input2 = 0 ;
 	      						cout<<"Please enter command parameters: " ;
 	      						cin>>input2 ;
-	      						cout<<"fibonacci"<<input2<<") "<<" = " << fibonacci(input2)<<endl ;
+	      						cout<<"fibonacci("<<input2<<") "<<" = " << fibonacci(input2)<<endl ;
 		  					output<< "Please enter command parameters: " << input2 << endl ;
 		 					output<<"fibonacci("<<input2<<") "<<" = " << fibonacci(input2)<<endl ;
 						}
 						
 						else  if ( code1 == 'R' || code1 == 'r'){
-							double input3[3];
+							double input3[3] = { 0 , 0 , 0 } ;
 							cout<< "Please enter command parameters: ";
 							output<< "Please enter command parameters: ";
 							
@@ -224,7 +246,7 @@ int main (){
 						}
 						
 						else  if ( code1 == 'L' || code1 == 'l'){
-							double input4[3];
+							double input4[3] = { 0 , 0 , 0 } ;
 							cout<< "Please enter command parameters: " ;
 	      						output<< "Please enter command parameters: " ;
 	      						int i = 0 ;
@@ -261,7 +283,7 @@ int main (){
 						}
 						
 						else  if ( code1 == 'N' || code1 == 'n'){
-							double input5[3];
+							double input5[3] = { 0 , 0 , 0 } ;
 	      						cout<< "Please enter command parameters: " ;
 	      						output<< "Please enter command parameters: " ;
 	     				 		int i = 0 ;
@@ -299,7 +321,7 @@ int main (){
 						}
 						
 						else if ( code1 == 'D' || code1 == 'd'){
-							int odd[2] ;
+							int odd[2] = { 0 , 0 } ;
 	  						cout<< "Please enter command parameters: " ;
 	  						output<< "Please enter command parameters: " ;
 							int a = 0;
@@ -311,6 +333,11 @@ int main (){
 							}
 							
 							output << endl ;
+							if ( odd[0] > odd[1] ){
+								cout<<"No computation needed."<< endl ;
+								output<<"No computation needed."<< endl ;
+								continue ;
+							}
 							int number = 0 ;
 							int i = 0 ; 
 							cout<< odd[0] << " " ;
@@ -319,14 +346,18 @@ int main (){
 							while (true){
 								number = findNextOddValue (odd[0]) ;
 								
-								if ( ( (number + 1) == odd[1] ) || ((number + 2) == odd[1] ) ){
-									cout << odd[1] << endl ;
-	  								output << odd[1] << endl ;
+								if ( number >= odd[1] ){
+									if ( odd[0] < odd[1] ){
+										cout << odd[1] ;
+										output << odd[1] ;
+									}
+									cout << endl ;
+	  								output << endl ;
 	  								break ;
 								}
 								
 								cout << number << " ";
-								cout << number << " ";
+								output << number << " ";
 								odd[0] = number ;
 								i++ ;
 								
@@ -343,20 +374,20 @@ int main (){
 
 // end of the if statement corresponding to the code "o" ot " O "
 			else if ( code == 'F' || code == 'f') { // if code == F or f  , it asks the user to enter a command parameter ( an integer) stored in input1 and calls the function 									// the function factioral with that input .
-				int input1 ;
+				int input1 = 0 ;
 	      			cout<<"Please enter command parameters: " ;
 	      			cin>>input1 ;
 	      			cout<<"factorial("<< input1 <<") "<<" = " << factorial(input1)<<endl ;
 			}
 			else if ( code == 'B' || code == 'b'){  // if code == B or b , it asks the user to enter a command parameter ( an integer) stored in input2 and calls the function  									// the function fibonacci with that input .
-				int input2 ;							
+				int input2 = 0 ;							
 				cout<<"Please enter command parameters: " ;
 	      			cin>>input2 ;
 	      			cout<<"fibonacci("<<input2<<") "<<" = " << fibonacci(input2)<<endl ;
 			}
 			
 			else  if ( code == 'R' || code == 'r'){ // code == R or r  , it promts the user to enter the parameters , which are 3 doubles stored in input3[3] array 									// it prints square root of the first number  to the square root of the final by delta incrementation and only stops for two reasons ( explained in the next part)
-				double input3[3];
+				double input3[3] = { 0 , 0 , 0 } ;
 				cout<< "Please enter command parameters: ";
 				
 				for( int i = 0 ; i<3 ; i++ )
@@ -384,7 +415,7 @@ int main (){
 			}
 			
 			else  if ( code == 'L' || code == 'l'){ // code == L or l  , it promts the user to enter the parameters , which are 3 doubles stored in input4[3] array       								// it prints natural log of the first number  to the natural log of the final by delta incrementation and only stops for two reasons ( explained in the next part)
-				double input4[3];
+				double input4[3] = { 0 , 0 , 0 } ;
 				cout<< "Please enter command parameters: " ;
 				
 				for( int i = 0 ; i<3 ; i++ )
@@ -410,7 +441,7 @@ int main (){
 			}
 			
 			else  if ( code == 'N' || code == 'n'){  // code == N or n  , it promts the user to enter the parameters , which are 3 doubles stored in input5[3] array 								// it prints nyancat value of the first number  to the nyancat value of the final by delta incrementation and only stops for two reasons ( explained in the next part)
-				double input5[3];
+				double input5[3] = { 0 , 0 , 0 } ;
 				cout<< "Please enter command parameters: " ;
 				
 				for( int i = 0 ; i<3 ; i++ )
@@ -437,20 +468,27 @@ int main (){
 				}
 			}
 			else if ( code == 'D' || code == 'd'){    // if code == D OR d , it promts the user to enter the parameters  ( two integers )											// this statement prints the first integer and the odd integers following until it reached the second integer ( final ) , it stops for two reason ( explained in the next part )
-				int odd[2] ;
+				int odd[2] = { 0 , 0 } ;
 				cout<< "Please enter command parameters: " ;
 				
 				for ( int i = 0 ; i < 2 ; i++ )
 					cin>> odd[i] ;   // those two integers are stored in the array odd[2]
 				
+				if ( odd[0] > odd[1] ){
+					cout<<"No computation needed."<< endl ;
+					continue ;
+				}
 				int number = 0 ;
 				int i = 0 ; 
 	  			cout<< odd[0] << " " ;
 				
 				while (true){
 					number = findNextOddValue (odd[0]) ;
-					if ( ( (number + 1) == odd[1] ) || ((number + 2) == odd[1] ) ){ // when the program feels like it is close to last number , it prints the last number and breaks .
-						cout << odd[1] << endl ;
+					// Stop only when the next odd number reaches the last one, the old test skipped one odd number
+					if ( number >= odd[1] ){ // prints the last number and breaks .
+						if ( odd[0] < odd[1] )
+							cout << odd[1] ;
+						cout << endl ;
 						break ;
 					}
 					

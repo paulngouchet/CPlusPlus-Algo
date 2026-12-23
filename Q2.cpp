@@ -61,6 +61,15 @@ int main(){     // main function
 		cout<< "Enter a number [1-9]: " ;     // asks the user to choose a number between [1-9] ;
 		cin>>number ;
 		
+		// A letter leaves cin in a failed state, it has to be cleared or the loop never stops
+		if(cin.fail()){
+			if(cin.eof())
+				return 0 ;
+			cin.clear() ;
+			cin.ignore(10000000,'\n') ;
+			number = 0 ;
+		}
+		
 		if(number > 9 || number < 1){
 			cout<< "Wrong input, please enter a single digit number between 1 and 9." << endl ; // if the number is not in the interval [1-9] , it prints an error message .
 			cout<<endl ;
