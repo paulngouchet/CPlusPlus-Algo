@@ -2,6 +2,9 @@
 #include <cmath>
 #include <fstream>
 #include <iomanip>
+#include <climits>
+#include <cstdio>
+#include <filesystem>
 #include "pa2Functions.h"
 using namespace std ;
 
@@ -19,7 +22,7 @@ void initialize()   // this function contains the header of the program
 bool checkCode(char code )  // this function checks if the command code entered by the user is right 
 {
 
-  if ( code == 'F' || code =='f' || code == 'B' || code =='b' || code =='R' || code == 'r' || code =='L' || code == 'l' || code =='N' || code =='n' || code == 'I' || code =='i' || code == 'O' || code =='o' || code =='Q' || code == 'q' ) 
+  if ( code == 'F' || code =='f' || code == 'B' || code =='b' || code =='R' || code == 'r' || code =='L' || code == 'l' || code =='N' || code =='n' || code == 'D' || code =='d' || code == 'I' || code =='i' || code == 'O' || code =='o' || code =='Q' || code == 'q' ) 
     {
       return true ;
     }
@@ -30,8 +33,18 @@ bool checkCode(char code )  // this function checks if the command code entered 
 void writeDataToFile(const char* filename)  // it copies the files from the intermediate file "filesavior.txt " to filename entered by the user 
 {
 
+// The user chose the intermediate file itself, opening it for writing would empty it
+error_code error ;
+if ( filesystem::equivalent(filename , "filesavior.txt" , error) )
+  return ;
+
 ofstream output ;
 output.open (filename) ;
+if ( !output.is_open() )
+{
+  cout<<"Could not open "<< filename << ", the session is in filesavior.txt" << endl ;
+  return ;
+}
 
 ifstream input ;
 input.open("filesavior.txt") ;
@@ -45,6 +58,7 @@ while (!input.eof())
 
 input.close() ;
 output.close() ;
+remove("filesavior.txt") ; // not needed anymore
 
 
 
@@ -55,6 +69,8 @@ void readDataFromFile(const char* filename)  // it reads the data from the file 
                                             // it has a copy od all the different possible cases as indicated by the program 
       ifstream input ;
       input.open(filename) ;
+      if ( !input.is_open())
+        cout<<"Could not open "<< filename << endl ;
 
       char letter ;
 
@@ -63,10 +79,9 @@ void readDataFromFile(const char* filename)  // it reads the data from the file 
 
 
 
-      while ( !(input.eof()))
+      // Testing the read itself, eof() never becomes true when the file is missing and repeats the last command
+      while ( input>> letter )
       {
-
-      input>> letter ;
 
       if ( letter == 'F' || letter == 'f')
       input>> myarray[0] ;
@@ -87,6 +102,10 @@ void readDataFromFile(const char* filename)  // it reads the data from the file 
     else if ( letter == 'D' || letter == 'd')
       input>> myarray[0] >> myarray[1] ;
 
+      // A number is missing or is not a number, do not run the command with the old values
+      if ( input.fail())
+        break ;
+
 
       if (checkCode(letter))
         {
@@ -96,7 +115,7 @@ void readDataFromFile(const char* filename)  // it reads the data from the file 
       if ( letter == 'F' || letter == 'f')
         {
           
-        cout<<"factorial("<<myarray[0]<<") "<<"= " << factorial((int)myarray[0])<<endl ;
+        cout<<"factorial("<<myarray[0]<<") "<<"= " << factorial(toInt(myarray[0]))<<endl ;
 
 
       }
@@ -105,7 +124,7 @@ void readDataFromFile(const char* filename)  // it reads the data from the file 
     else if ( letter == 'B' || letter =='b')
       {
     
-        cout<<"fibonacci"<<myarray[0]<<") "<<" = " << fibonacci((int)myarray[0])<<endl ;
+        cout<<"fibonacci("<<myarray[0]<<") "<<" = " << fibonacci(toInt(myarray[0]))<<endl ;
 
 
       }
@@ -228,6 +247,13 @@ else  if ( letter == 'N' || letter == 'n')
     {
 
 
+      // Same answer as the other commands
+      if ( myarray[0] > myarray[1] )
+      {
+        cout<<"No computation needed."<< endl ;
+        continue ;
+      }
+
       int number = 0 ;
 
     int i = 0 ; 
@@ -236,15 +262,17 @@ else  if ( letter == 'N' || letter == 'n')
       while (true)
       {
 
-        number = findNextOddValue ((int)myarray[0]) ;
+        number = findNextOddValue (toInt(myarray[0])) ;
 
-        if ( ( (number + 1) == (int)myarray[1] ) || ((number + 2) == (int)myarray[1] ) )
+        // Stop only when the next odd number reaches the last one, the old test skipped one odd number
+        if ( number >= toInt(myarray[1]) )
         {
-          cout << myarray[1] << endl ;
+          if ( myarray[0] < myarray[1] )
+            cout << myarray[1] ;
+          cout << endl ;
           break ;
         }
 
-            cout << number << " ";
             cout << number << " ";
 
            myarray[0] = number ;
@@ -265,6 +293,16 @@ else  if ( letter == 'N' || letter == 'n')
 
     }
 
+// The files give doubles, a value too big for an int has no defined result when it is converted
+int toInt(double value)
+{
+  if ( value >= INT_MAX )
+    return INT_MAX ;
+  if ( value <= INT_MIN )
+    return INT_MIN ;
+  return (int)value ;
+}
+
 double findNyanCatValue (double value )   // returns the nyancat value of a number 
 
 {
@@ -273,9 +311,15 @@ double findNyanCatValue (double value )   // returns the nyancat value of a numb
 
 				 } 
 
-int factorial(int value )  // returns the factorial of a number 
+// long long because an int overflows from 13!. 20! is the largest one that fits, above it returns -1.
+long long factorial(int value )  // returns the factorial of a number 
     {
-      int result = 1 ;
+      if ( value > 20 )
+      {
+        cerr << "factorial(" << value << ") does not fit in 64 bits" << endl ;
+        return -1 ;
+      }
+      long long result = 1 ;
       int i = 1 ;
 
       while ( i <= value ) 
@@ -286,11 +330,20 @@ int factorial(int value )  // returns the factorial of a number
       return result ;
     }
 
-int fibonacci(int index )   // returns the fibonacci number at the index entered as a parameter 
+// long long because an int overflows from index 47. 92 is the last index that fits, above it returns -1.
+long long fibonacci(int index )   // returns the fibonacci number at the index entered as a parameter 
 
 {
+  // With index 0 the array has one slot and array[1] would be written outside of it
+  if ( index <= 0 )
+    return 0 ;
+  if ( index > 92 )
+  {
+    cerr << "fibonacci(" << index << ") does not fit in 64 bits" << endl ;
+    return -1 ;
+  }
   const int size = index + 1 ;
-  int array[size] ;  // creates an array of size = index + 1
+  long long array[size] ;  // creates an array of size = index + 1
  array[0] = 0 ;      // initialize the first two values of the array with 0 and 1 . 
  array[1] = 1 ;
 
@@ -322,6 +375,9 @@ int findNextOddValue(int value)  // returns the odd number higher and closer to 
 {
 
   int result = 0 ; 
+
+  if ( value > INT_MAX - 2 ) // no odd number above it fits in an int
+    return INT_MAX ;
 
   if ( (value % 2 ) == 0)  // check if the value is even or not  and assign result in function 
     result = value + 1 ; 

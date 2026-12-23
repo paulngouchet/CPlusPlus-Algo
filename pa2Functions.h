@@ -14,11 +14,13 @@ void writeDataToFile(const char*);
 
 void readDataFromFile(const char*);
 
+int toInt(double) ;
+
 double findNyanCatValue (double) ;
 
-int factorial(int) ;
+long long factorial(int) ;
 
-int fibonacci(int) ;
+long long fibonacci(int) ;
 
 double findSqrtValue(double) ;
 

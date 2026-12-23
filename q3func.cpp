@@ -57,16 +57,15 @@ int DataFromFile( const char *filename , int myArray[] , int &size ) // reads th
 
   int* newArray = new int[1000];  // creates a pointers to an array of the maximum size 1000 
 
-  int size1 ;
-  for ( int i=0 ; i < 1000 ; i++ )
-    {
-    input >> newArray[i]; // reads the data and puts in the array 
-    if ( input.eof() ) // if there is no more data , it gets in the if statement and assign to size1 , i ( value it has at the last interation corresponding to the size of the array )
-      {
-      size1 = i ;
-      break;
-      }
-    }
+  // Counting only the numbers really read. Testing eof() lost the last number of a file without a final newline,
+  // and size1 was never assigned with 1000 numbers or more.
+  int size1 = 0 ;
+  while ( size1 < 1000 && input >> newArray[size1] ) // reads the data and puts in the array 
+    size1++ ;
+
+  int extra ;
+  if ( size1 == 1000 && input >> extra )
+    cerr << "Only the first 1000 numbers of " << filename << " are used" << endl ;
 
   input.close() ;
 
@@ -75,6 +74,7 @@ int DataFromFile( const char *filename , int myArray[] , int &size ) // reads th
    myArray[i] = newArray[i] ;
 
  size = size1 ; // assign size1 to size 
+ delete[] newArray ;
   return 1 ;
 
 
